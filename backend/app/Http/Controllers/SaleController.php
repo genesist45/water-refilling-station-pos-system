@@ -158,3 +158,163 @@ class SaleController extends Controller
                     $product->decrement('stock_quantity', $quantity);
                 }
 
+                // Create sale product record
+                $sale->saleProducts()->create([
+                    'product_id' => $product->id,
+                    'quantity' => $quantity,
+                    'total_price' => $item['price'] * $quantity,
+                    'created_at' => $now,
+                ]);
+            }
+
+            // Load relationships for response
+            $sale->load([
+                'user:id,fname,lname',
+                'customer:id,name',
+                'saleProducts.product:id,name'
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Sale recorded successfully',
+                'data' => [
+                    'sale' => $sale,
+                    'total' => $finalTotal,
+                    'change' => $change,
+                ]
+            ], 201);
+
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Sale creation failed:', [
+                'error' => $e->getMessage(),
+                'user_id' => auth()->id(),
+                'request_data' => $validated
+            ]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Sale failed: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+
+    public function destroy($id)
+    {
+        DB::beginTransaction();
+
+        try {
+            $sale = Sale::findOrFail($id);
+
+            // Restore stock for all products in this sale
+            foreach ($sale->saleProducts as $saleProduct) {
+                $product = $saleProduct->product;
+                $product->increment('stock_quantity', $saleProduct->quantity);
+            }
+
+            // Delete sale products first
+            $sale->saleProducts()->delete();
+            
+            // Delete the sale
+            $sale->delete();
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Sale deleted successfully'
+            ]);
+
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Sale deletion failed:', [
+                'error' => $e->getMessage(),
+                'sale_id' => $id,
+                'user_id' => auth()->id()
+            ]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to delete sale: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getSalesReport(Request $request)
+    {
+        $validated = $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'user_id' => 'nullable|exists:users,id'
+        ]);
+
+        $query = Sale::with(['user:id,fname,lname', 'customer:id,name']);
+
+        if (!empty($validated['start_date'])) {
+            $query->whereDate('created_at', '>=', $validated['start_date']);
+        }
+
+        if (!empty($validated['end_date'])) {
+            $query->whereDate('created_at', '<=', $validated['end_date']);
+        }
+
+        if (!empty($validated['user_id'])) {
+            $query->where('user_id', $validated['user_id']);
+        }
+
+        $sales = $query->orderBy('created_at', 'desc')->get();
+
+        $totalSales = $sales->count();
+        $totalRevenue = $sales->sum(function ($sale) {
+            return $sale->subtotal - $sale->discount + $sale->additional_fee;
+        });
+        $totalDiscount = $sales->sum('discount');
+        $totalFees = $sales->sum('additional_fee');
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'sales' => $sales,
+                'summary' => [
+                    'total_sales' => $totalSales,
+                    'total_revenue' => $totalRevenue,
+                    'total_discount' => $totalDiscount,
+                    'total_additional_fees' => $totalFees,
+                ]
+            ]
+        ]);
+    }
+
+    public function getDailySales(Request $request)
+    {
+        $date = $request->query('date', now()->format('Y-m-d'));
+
+        $sales = Sale::with(['user:id,fname,lname', 'customer:id,name'])
+            ->whereDate('created_at', $date)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $totalRevenue = $sales->sum(function ($sale) {
+            return $sale->subtotal - $sale->discount + $sale->additional_fee;
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'date' => $date,
+                'sales' => $sales,
+                'total_sales' => $sales->count(),
+                'total_revenue' => $totalRevenue,
+            ]
+        ]);
+    }
+}

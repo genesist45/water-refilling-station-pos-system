@@ -102,3 +102,106 @@ class ProductController extends Controller
     {
         try {
             $validated = $request->validate([
+                'name' => [
+                    'required',
+                    'string',
+                    'max:50',
+                    Rule::unique('products')
+                        ->where(fn ($query) => $query->where('category_id', $request->input('category_id')))
+                        ->ignore($id),
+                ],
+                'price' => 'required|numeric',
+                'category_id' => 'required|exists:categories,id',
+            ]);
+
+            $product = Product::findOrFail($id);
+
+            // Check category_id and set stock-related values
+            if ((int)$validated['category_id'] === 2) {
+                $validated['track_stock'] = true;
+            } elseif ((int)$validated['category_id'] === 1) {
+                $validated['track_stock'] = false;
+                $validated['stock_quantity'] = 0;
+            }
+
+            $product->update($validated);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Product updated successfully',
+                'product' => $product
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Error updating products: ' . $e->getMessage(), [
+                'exception' => $e
+            ]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function disable(Product $product) 
+    {
+        try {
+            $product->update(['isActive' => false]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Product deleted successfully'
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Error deleting product: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error deleting product',
+                'error' => $e
+            ], 500);
+        }
+    }
+
+    public function updateStock(Request $request, Product $product) {
+        try {
+            $validated = $request->validate([
+                'stockAction' => 'required|in:stock-in,stock-out',
+                'toStock' => 'required|numeric|min:1'
+            ]);
+
+            if ($validated['stockAction'] === 'stock-out') {
+                if ($product->stock_quantity < $validated['toStock']) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Not enough stock to deduct'
+                    ], 400);
+                }
+
+                $product->stock_quantity -= $validated['toStock'];
+            } else {
+                $product->stock_quantity += $validated['toStock'];
+            }
+
+            $product->save();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Stock updated successfully',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Error updating stock: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed updating stock',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+}

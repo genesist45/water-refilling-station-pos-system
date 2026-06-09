@@ -43,3 +43,47 @@ class ExpenseController extends Controller
             return response()->json([
                 'status' => 'success',
                 'total_expenses' => round($totalExpenses, 2),
+                'data' => $expenses
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Error fetching expenses: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error fetching expenses',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+    public function store(Request $request) {
+        try {
+            $validated = $request->validate([
+                'description' => 'required|string',
+                'amount' => 'required|numeric|min:0'
+            ]);
+
+            $newExpense = Expense::create([
+                'description' => $validated['description'],
+                'amount' => $validated['amount'],
+                'user_id' => auth()->id(),
+                'created_at' => now()
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Added expense successfully',
+                'expense' => $newExpense
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Error adding expense: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error adding expense'
+            ], 500);
+        }
+    }
+}

@@ -94,3 +94,99 @@ class DashboardController extends Controller
                 'pgsql_format' => 'YYYY-MM-DD',
                 'interval' => '1 day',
                 'label' => 'day'
+            ],
+        };
+
+        try {
+            $driver = DB::getDriverName();
+            $periodExpr = $driver === 'pgsql'
+                ? "TO_CHAR(created_at, '{$timePeriod['pgsql_format']}')"
+                : "DATE_FORMAT(created_at, '{$timePeriod['mysql_format']}')";
+
+            // Get sales data grouped by the appropriate time period
+            $salesData = DB::table('sales')
+                ->select(DB::raw("{$periodExpr} as period"))
+                ->selectRaw('SUM(subtotal - discount) as sales')
+                ->where('created_at', '>=', $timePeriod['startDate'])
+                ->groupBy(DB::raw($periodExpr))
+                ->orderBy('period')
+                ->get();
+
+            // Get expenses data grouped by the same time period
+            $expensesData = DB::table('expenses')
+                ->select(DB::raw("{$periodExpr} as period"))
+                ->selectRaw('SUM(amount) as expenses')
+                ->where('created_at', '>=', $timePeriod['startDate'])
+                ->groupBy(DB::raw($periodExpr))
+                ->orderBy('period')
+                ->get();
+
+            // Create a complete time series with all periods (including zeros for missing data)
+            $periods = [];
+            $currentDate = clone $timePeriod['startDate'];
+            $endDate = now();
+
+            while ($currentDate <= $endDate) {
+                $period = $currentDate->format(match ($timePeriod['label']) {
+                    'month' => 'Y-m',
+                    'day' => 'Y-m-d',
+                    'hour' => 'Y-m-d H:00',
+                });
+
+                $periodLabel = match ($timePeriod['label']) {
+                    'month' => $currentDate->format('M Y'),
+                    'day' => $currentDate->format('M d'),
+                    'hour' => $currentDate->format('H:00'),
+                };
+
+                $periods[$period] = [
+                    'period' => $period,
+                    'label' => $periodLabel,
+                    'sales' => 0,
+                    'expenses' => 0
+                ];
+
+                // Advance to next period
+                if ($timePeriod['label'] === 'month') {
+                    $currentDate->addMonth();
+                } else if ($timePeriod['label'] === 'day') {
+                    $currentDate->addDay();
+                } else if ($timePeriod['label'] === 'hour') {
+                    $currentDate->addHour();
+                }
+            }
+
+            // Fill in actual sales data
+            foreach ($salesData as $item) {
+                if (isset($periods[$item->period])) {
+                    $periods[$item->period]['sales'] = round($item->sales, 2);
+                }
+            }
+
+            // Fill in actual expenses data
+            foreach ($expensesData as $item) {
+                if (isset($periods[$item->period])) {
+                    $periods[$item->period]['expenses'] = round($item->expenses, 2);
+                }
+            }
+
+            // Transform to expected format
+            $result = array_values($periods);
+            
+            // Format for ApexCharts
+            $formattedData = [
+                'monthlyData' => $result,
+                'updatedAt' => now()->toIso8601String()
+            ];
+
+            return response()->json($formattedData);
+        } catch (\Exception $e) {
+            Log::error('Graph data fetch failed: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to fetch graph data',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+}

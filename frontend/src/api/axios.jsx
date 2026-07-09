@@ -17,3 +17,21 @@ api.interceptors.request.use(
         return config;
     },
     (error) => Promise.reject(error)
+);
+
+// Handle 401 errors (Unauthorized) and auto-logout
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response && error.response.status === 401) {
+            localStorage.removeItem('auth_token'); // Clear token
+            localStorage.removeItem('user_role'); // Clear role
+            if (window.location.pathname !== '/') {
+                window.location.href = '/'; // Redirect to login page
+            }
+        }
+        return Promise.reject(error);
+    }
+);
+
+export default api;

@@ -271,3 +271,275 @@ const SalesTable = () => {
                 >
                   <X size={20} />
                 </button>
+              </span>
+            </p>
+            <div className='flex flex-col md:flex-row gap-10 md:gap-20 w-full px-5 mb-10'>
+              <div className='space-y-2'>
+                <p className='text-[14px] font-medium text-blue-600'>Customer</p>
+                <p className='text-[17px] font-bold text-primary'>{capitalize(selectedRow.customer.name || '')}</p>
+              </div>
+              <div className='space-y-2'>
+                <p className='text-[14px] font-medium text-blue-600'>Date & Time</p>
+                <p className='text-[17px] font-bold text-primary'>{format(parseISO(selectedRow.created_at), "MMM dd, yyyy 'at' hh:mm a")}</p>
+              </div>
+              <div className='space-y-2'>
+                <p className='text-[14px] font-medium text-blue-600'>Cashier</p>
+                <p className='text-[17px] font-bold text-primary'>{`${selectedRow.user.fname} ${selectedRow.user.lname} - ${capitalize(selectedRow.user.role)}`}</p>
+              </div>
+            </div>
+            <div className='w-full px-5'>
+              <p className='text-[14px] font-medium text-blue-600 mb-2'>Order Summary</p>
+              <table className='w-full border-collapse'>
+                <thead className='rounded-md'>
+                  <tr className='text-[13px] text-left rounded-md'>
+                    <th className='bg-gray-200 font-medium py-2 px-3 border border-gray-200'>Product</th>
+                    <th className='bg-gray-200 font-medium py-2 px-3 border border-gray-200'>Price (₱)</th>
+                    <th className='bg-gray-200 font-medium py-2 px-3 border border-gray-200'>Quantity</th>
+                    <th className='bg-gray-200 font-medium py-2 px-3 border border-gray-200'>Total Price (₱)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedRow.sale_products.map((product) => (
+                    <tr className='text-[13px]' key={product.id}>
+                    <td className='px-3 py-2 border-b border-gray-200'>{product.product.name}</td>
+                    <td className='px-3 py-2 border-b border-gray-200'>{Number(product.product.price).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td className='px-3 py-2 border-b border-gray-200'>{Number(product.quantity).toLocaleString('en-PH')}</td>
+                    <td className='px-3 py-2 border-b border-gray-200'>{Number(product.total_price).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className='flex justify-end w-full py-4'>
+                <div className='w-3/4 md:w-1/2 border border-gray-300 text-[14px] rounded-md'>
+                  <div className='flex justify-between p-3'>
+                    <p>Subtotal</p>
+                    <p>₱{Number(selectedRow.subtotal).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                  </div>
+                  <div className='flex justify-between p-3'>
+                    <p>Discount</p>
+                    <p>₱{Number(selectedRow.discount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                  </div>
+                  <div className='flex justify-between p-3'>
+                    <p>Total Amount</p>
+                    <p>₱{(Number(selectedRow.subtotal) - Number(selectedRow.discount)).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                  </div>
+                  <div className='flex justify-between p-3'>
+                    <p>Amount Paid</p>
+                    <p>₱{Number(selectedRow.amount_paid).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                  </div>
+                  <div className='flex justify-between p-3'>
+                    <p>Change</p>
+                    <p>₱{(Number(selectedRow.amount_paid) - (Number(selectedRow.subtotal) - Number(selectedRow.discount))).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Date Range Modal */}
+      {showDateRange && (
+      <div 
+        style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }} 
+        className={`fixed inset-0 flex items-center justify-center z-1000 transition-opacity duration-300
+            ${showDateRange ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+      >
+        <form
+            onSubmit={handleDateRangeSubmit}
+            className={`w-[80%] md:w-[400px] flex flex-col items-center bg-white pb-5 rounded-sm shadow-lg transform transition-transform duration-300
+            ${showDateRange ? 'scale-100' : 'scale-95'}`}
+        >
+          <p className="flex justify-between w-full text-[19px] border-b-1 border-dashed border-gray-400 font-medium text-primary mb-5 p-5">
+          Date Range
+          <span className="text-gray-800 hover:text-gray-600 font-normal">
+            <button
+              type='button'
+              onClick={() => {
+                setShowDateRange(false);
+                setDateRangeError(''); // Clear error when closing
+              }}
+              className="cursor-pointer"
+            >
+              <X size={20} />
+            </button>
+          </span>
+        </p>
+        <div className='p-5 space-y-5 mb-5 w-full'>
+          <div className='space-y-2'>
+            <label htmlFor='start_date' className='text-[14px] font-medium block'>Start Date</label>
+            <input 
+              id='start_date'
+              name='start_date'
+              type='date'
+              defaultValue={startDate}
+              className='w-full border border-primary rounded-sm px-3 py-1'
+            />
+          </div>
+          <div className='space-y-2'>
+            <label htmlFor='end_date' className='text-[14px] font-medium block'>End Date</label>
+            <input 
+              id='end_date'
+              name='end_date'
+              type='date'
+              defaultValue={endDate}
+              className='w-full border border-primary rounded-sm px-3 py-1'
+            />
+          </div>
+          {/* Error message */}
+          {dateRangeError && (
+            <div className="text-red-500 text-sm mt-2">
+              {dateRangeError}
+            </div>
+          )}
+        </div>
+        <button 
+          type='submit'
+          className='w-[90%] font-medium bg-primary py-2 text-white rounded-sm cursor-pointer hover:bg-primary-100'>
+            CONFIRM
+        </button>
+        </form>
+      </div>
+    )}
+
+      {/* Table */}
+      <div className="min-h-[500px] max-h-full overflow-x-auto rounded-lg border border-gray-200">
+        <table className="min-w-full divide-y divide-gray-200 border-collapse">
+          <thead className="bg-gray-200 sticky top-0">
+            {table.getHeaderGroups().map(headerGroup => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <th 
+                    key={header.id} 
+                    scope="col"
+                    className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider border-gray-200"
+                    style={{
+                      width: header.getSize(),
+                    }}
+                  >
+                    {header.isPlaceholder ? null : (
+                      <div
+                        {...{
+                          className: header.column.getCanSort()
+                            ? 'cursor-pointer select-none flex items-center'
+                            : 'flex items-center',
+                          onClick: header.column.getToggleSortingHandler(),
+                        }}
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                        {{
+                          asc: <span className="ml-2">↑</span>,
+                          desc: <span className="ml-2">↓</span>,
+                        }[header.column.getIsSorted()] ?? null}
+                      </div>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {table.getRowModel().rows.length > 0 ? (
+              table.getRowModel().rows.map(row => (
+                <tr key={row.id} className="hover:bg-gray-50">
+                  {row.getVisibleCells().map(cell => (
+                    <td 
+                      key={cell.id} 
+                      className="px-4 py-3 text-sm text-gray-600 font-medium border border-gray-200"
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={columns.length} className="px-4 py-6 text-center text-gray-500">
+                  {loading ? <LoadingAnimation /> : 'No records found'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div className='flex justify-between px-5 items-center font-medium text-gray-700 text-[14px] h-[50px] w-full bg-gray-200 rounded-bl-sm rounded-br-sm'>
+        <p>
+          Total Sales: 
+        </p>
+        <p>
+          ₱ {totalSales.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </p>
+      </div>
+
+      {/* Pagination Controls */}
+      <div className="flex items-center justify-between mt-4 px-1">
+        <div className="flex-1 flex justify-center sm:hidden">
+          <button
+            onClick={() => table.previousPage()} 
+            disabled={!table.getCanPreviousPage()}
+            className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <button
+            onClick={() => table.nextPage()} 
+            disabled={!table.getCanNextPage()}
+            className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+        <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm text-gray-700">
+              Showing <span className="font-medium">{totalRecords === 0 ? 0 : pagination.pageIndex * pagination.pageSize + 1}</span> to{' '}
+              <span className="font-medium">
+                {Math.min((pagination.pageIndex + 1) * pagination.pageSize, totalRecords)}
+              </span>{' '}
+              of <span className="font-medium">{totalRecords}</span> results
+            </p>
+          </div>
+          <div>
+            <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+              <button
+                onClick={() => table.setPageIndex(0)}
+                disabled={!table.getCanPreviousPage()}
+                className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              >
+                <span className="sr-only">First</span>
+                &laquo;
+              </button>
+              <button
+                onClick={() => table.previousPage()} 
+                disabled={!table.getCanPreviousPage()}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => table.nextPage()} 
+                disabled={!table.getCanNextPage()}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              >
+                Next
+              </button>
+              <button
+                onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                disabled={!table.getCanNextPage()}
+                className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              >
+                <span className="sr-only">Last</span>
+                &raquo;
+              </button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SalesTable;

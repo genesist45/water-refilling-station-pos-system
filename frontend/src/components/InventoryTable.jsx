@@ -521,3 +521,525 @@ const handleNewProductChange = (e) => {
       </div>
 
       {showSettings && (
+        <StockSettings 
+          handleInputChange={handleSetLowStockChange} 
+          setShow={setShowSettings} 
+          lowStock={lowStock} 
+          handleSubmit={updateLowStockThreshold}
+          currentThrshld={lowStockThreshold}
+        />
+      )}
+
+      {/* Update Selection Modal */}
+      {selectionModal && (
+        <div
+          className="fixed h-screen inset-0 flex flex-col items-center justify-center z-1000"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+        >
+          <div className='flex justify-end w-[90%] md:w-[400px] mb-2'>
+            <button 
+              onClick={() => setSelectionModal(false)}
+              className='bg-gray-700 rounded-full p-1 cursor-pointer'
+            >
+              <X size={18} className='text-gray-200' />
+            </button>
+          </div>
+          <div className='grid grid-cols-2 gap-3 bg-white w-[90%] md:w-[400px] h-[200px] p-5 rounded-sm'>
+            <button
+              onClick={() => handleUpdateClick(selectRow)}
+              type='button' 
+              className='flex flex-col gap-3 justify-center items-center bg-primary hover:bg-primary-100 h-full w-full col-span-1 rounded-sm cursor-pointer shadow-md shadow-black'>
+              <p className='font-medium text-white'>Update Details</p>
+              <Notebook size={30} className='text-white' />
+            </button>
+            <button
+              onClick={() => handleUpdateStockClick(selectRow)}
+              type='button' 
+              disabled={selectRow.original.track_stock == 0}
+              className='flex flex-col gap-3 justify-center items-center disabled:bg-gray-500 disabled:cursor-not-allowed bg-primary hover:bg-primary-100 h-full w-full col-span-1 rounded-sm cursor-pointer shadow-md shadow-black'>
+              <p className='font-medium text-white'>Update Stock</p>
+              <Package size={30} className='text-white' />
+            </button>
+          </div>
+        </div>
+      )}
+
+
+      {/* View Modal */}
+      {showViewModal && selectedRow && (
+        <div
+          className="fixed h-screen inset-0 flex items-center justify-center z-1000 overflow-y-auto pt-40 pb-15 scrollbar-thin"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+        >
+          <div className="w-[90%] md:w-[800px] bg-white pb-5 rounded-sm shadow-lg">
+            <p className="flex justify-between w-full text-[19px] border-b-1 border-dashed border-gray-400 font-medium text-primary mb-8 p-5">
+              Product Details
+              <span className="text-gray-800 hover:text-gray-600 font-normal">
+                <button
+                  onClick={() => setShowViewModal(false)}
+                  className="cursor-pointer"
+                >
+                  <X size={20} />
+                </button>
+              </span>
+            </p>
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-8 w-full px-5 mb-10 text-white'>
+              <div className='flex flex-col w-full space-y-2'>
+                <label htmlFor="productName" className='text-[14px] font-medium text-blue-800'>Product Name</label>
+                <input 
+                  id='productName'
+                  value={selectedRow.name || ''}
+                  className='w-full text-[15px] bg-primary-100 px-3 py-2 rounded-sm outline-none'
+                  readOnly 
+                />
+              </div>
+              <div className='flex flex-col w-full space-y-2'>
+                <label htmlFor="category" className='text-[14px] font-medium text-blue-800'>Category</label>
+                <input 
+                  id='category'
+                  value={selectedRow.category.name || ''}
+                  className='w-full text-[15px] bg-primary-100 px-3 py-2 rounded-sm outline-none'
+                  readOnly 
+                />
+              </div>
+              <div className='flex flex-col w-full space-y-2'>
+                <label htmlFor="price" className='text-[14px] font-medium text-blue-800'>Price (₱)</label>
+                <input 
+                  id='price'
+                  value={selectedRow.price || ''}
+                  className='w-full text-[15px] bg-primary-100 px-3 py-2 rounded-sm outline-none'
+                  readOnly 
+                />
+              </div>
+              <div className='flex flex-col w-full space-y-2'>
+                <label htmlFor="added_by" className='text-[14px] font-medium text-blue-800'>Added By</label>
+                <input 
+                  id='added_by'
+                  value={`${selectedRow.user.fname} ${selectedRow.user.lname} - ${capitalize(selectedRow.user.role)}`}
+                  className='w-full text-[15px] bg-primary-100 px-3 py-2 rounded-sm outline-none'
+                  readOnly 
+                />
+              </div>
+              <div className='flex flex-col w-full space-y-2'>
+                <label htmlFor="stock_quantity" className='text-[14px] font-medium text-blue-800'>Current Stock</label>
+                <input 
+                  id='stock_quantity'
+                  value={selectedRow.track_stock == 0 ? '∞' : selectedRow.stock_quantity}
+                  className='w-full text-[15px] bg-primary-100 px-3 py-2 rounded-sm outline-none'
+                  readOnly 
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Update Details Modal */}
+      {showUpdateModal && selectedRow && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-1000"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }}
+        >
+          <form 
+            onSubmit={handleSaveChanges}
+            className="w-[90%] md:w-[500px] bg-white pb-5 rounded-sm shadow-lg"
+          >
+            <p className="flex justify-between w-full text-[19px] border-b-1 border-dashed border-gray-400 font-medium text-primary mb-8 p-5">
+              Update Product Details
+              <span className="text-gray-800 hover:text-gray-600 font-normal">
+                <button
+                  type='button'
+                  onClick={() => {setShowUpdateModal(false); setStockAction('none')}}
+                  className="cursor-pointer"
+                >
+                  <X size={20} />
+                </button>
+              </span>
+            </p>
+            <div className='grid grid-cols-1 gap-7 w-full px-5 mb-12 flex-wrap'>
+              <div className='flex flex-col w-full space-y-2 mx-auto'>
+                <label htmlFor="productName" className='text-[14px] font-medium text-blue-800'>Product Name</label>
+                <input
+                  id='productName'
+                  type='text'
+                  name='name'
+                  value={newDetails.name || ''}
+                  onChange={handleNewDetailsChange}
+                  className='w-full text-[17px] border border-gray-400 px-3 py-2 rounded-sm focus:outline-gray-500'
+                />
+              </div>
+              <div className='flex flex-col w-full space-y-2 mx-auto'>
+                <label htmlFor="productName" className='text-[14px] font-medium text-blue-800'>Category</label>
+                <select
+                  value={newDetails.category_id}
+                  onChange={handleNewDetailsChange}
+                  name="category_id"
+                  className='w-full text-[17px] border border-gray-400 px-3 py-2 rounded-sm focus:outline-gray-500'
+                >
+                   <option value={newDetails.category_id}>{newDetails.category_name}</option>
+                    {categories.map((cat) => (
+                      cat.id !== newDetails.category_id && (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </option>
+                      )
+                    ))}
+                </select>
+              </div>
+              <div className='flex flex-col w-full space-y-2 mx-auto'>
+                <label htmlFor="price" className='text-[14px] font-medium text-blue-800'>Price (₱)</label>
+                <input
+                  id='price'
+                  type='text'
+                  name='price'
+                  value={newDetails.price || 0}
+                  onChange={handleNewDetailsChange}
+                  className='w-full text-[17px] border border-gray-400 px-3 py-2 rounded-sm focus:outline-gray-500'
+                />
+              </div>
+            </div>
+            <div className='flex w-full space-x-2 px-5'>
+              <button 
+                type='submit'
+                className='text-[15px] w-full font-medium text-white bg-primary rounded-sm px-3 py-3 cursor-pointer hover:bg-primary-100'>
+                SAVE CHANGES
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Update Stock Modal */}
+      {showUpdateStockModal && selectRow && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-1000"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }}
+        >
+          <form onSubmit={updateStock} className="w-[90%] md:w-[400px] bg-white pb-5 rounded-sm shadow-lg">
+            <p className="flex justify-between w-full text-[19px] border-b-1 border-dashed border-gray-400 font-medium text-primary mb-8 p-5">
+              Update Stock
+              <span className="text-gray-800 hover:text-gray-600 font-normal">
+                <button
+                  type='button'
+                  onClick={() => {setShowUpdateStockModal(false); setStockAction('')}}
+                  className="cursor-pointer"
+                >
+                  <X size={20} />
+                </button>
+              </span>
+            </p>
+            <div className='flex flex-col gap-3 w-full px-5'>
+              <p className='text-[15px] font-medium'>Select action</p>
+              <div className='flex gap-2 w-full'>
+                <button
+                  type='button'
+                  onClick={() => setStockAction('stock-in')} 
+                  className={`${stockAction == 'stock-in' ? 'bg-primary-100' : stockAction == 'stock-out' ? 'bg-gray-500' : 'bg-primary'} hover:bg-primary-100 w-full text-white rounded-sm cursor-pointer px-3 py-2`}>
+                  Restock
+                </button>
+                <button
+                  type='button' 
+                  onClick={() => setStockAction('stock-out')} 
+                  className={`${stockAction == 'stock-out' ? 'bg-primary-100' : stockAction == 'stock-in' ? 'bg-gray-500' : 'bg-primary'} hover:bg-primary-100 w-full text-white rounded-sm cursor-pointer px-3 py-2`}>
+                  Deduct
+                </button>
+              </div>
+              <div className='w-full'>
+                <input 
+                  value={toStock}
+                  onChange={handleToStockChange}
+                  disabled={!stockAction}
+                  className={`${stockAction ? 'border border-gray-500 w-full px-4 py-2 rounded-sm' : 'hidden'}`}
+                  placeholder={!stockAction ? '' : 'Enter Quantity'}
+                />
+              </div> 
+              <div className={`${stockAction ? 'grid grid-cols-2 w-full mt-5 mb-3 text-[14px] space-y-2' : 'hidden'}`}>
+                <p>Current Stock:</p>
+                <p className='font-medium text-right'>{selectRow.stock_quantity.toLocaleString()}</p>
+                <p className='font-bold text-[20px]'>New Stock:</p>
+                <p className={`font-bold text-[20px] text-right ${newStock < 0 ? 'text-red-600' : ''}`}>{newStock.toLocaleString()}</p>
+              </div>
+              <div className='flex w-full'>
+                <button 
+                  type='submit'
+                  disabled={newStock < 0 || Number(toStock) <= 0}
+                  className={`${!stockAction && 'hidden'} ${newStock < 0 || Number(toStock) <= 0 ? 'bg-gray-500 cursor-not-allowed' : 'bg-primary hover:bg-primary-100 cursor-pointer'} text-white w-full font-medium px-3 py-2 rounded-sm text-[15px]`}
+                >
+                  CONFIRM
+                </button>
+            </div>
+            </div>
+          </form>
+        </div>
+      )}
+
+
+      {/* Delete Modal */}
+      {showDeleteModal && selectedRow && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-1000"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }}
+        >
+          <form
+            onSubmit={deleteProduct} 
+            className="w-[90%] md:w-[400px] bg-white pb-5 rounded-sm shadow-lg">
+            <p className="flex justify-between w-full text-[19px] border-b-1 border-dashed border-gray-400 font-medium text-primary mb-8 p-5">
+              Remove Product
+              <span className="text-gray-800 hover:text-gray-600 font-normal">
+                <button
+                  type='button'
+                  onClick={() => setShowDeleteModal(false)}
+                  className="cursor-pointer"
+                >
+                  <X size={20} />
+                </button>
+              </span>
+            </p>
+            <div className='w-full px-5 space-y-7 mb-15'>
+              <p className='text-center'>Are you sure you want to remove this product?</p>
+              <div className='w-full text-center'>
+                <p className='text-[20px] text-blue-700 font-bold mb-3'>"{selectedRow.name || ''}"</p>
+              </div>
+            </div>
+            <div className='flex w-full text-[12px] space-x-2 px-5'>
+              <button
+                type='submit' 
+                className='text-white text-[15px] font-medium w-full bg-primary px-4 py-2 rounded-sm cursor-pointer hover:bg-primary-100'>
+                CONFIRM
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Table */}
+      <div className="min-h-[500px] max-h-full overflow-x-auto rounded-lg border border-gray-200">
+        <table className="min-w-full divide-y divide-gray-200 border-collapse">
+          <thead className="bg-gray-200 sticky top-0">
+            {table.getHeaderGroups().map(headerGroup => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <th 
+                    key={header.id} 
+                    scope="col"
+                    className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider border-gray-200"
+                    style={{
+                      width: header.getSize(),
+                    }}
+                  >
+                    {header.isPlaceholder ? null : (
+                      <div
+                        {...{
+                          className: header.column.getCanSort()
+                            ? 'cursor-pointer select-none flex items-center'
+                            : 'flex items-center',
+                          onClick: header.column.getToggleSortingHandler(),
+                        }}
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                        {{
+                          asc: <span className="ml-2">↑</span>,
+                          desc: <span className="ml-2">↓</span>,
+                        }[header.column.getIsSorted()] ?? null}
+                      </div>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {table.getRowModel().rows.length > 0 ? (
+              table.getRowModel().rows.map(row => (
+                <tr key={row.id} className="hover:bg-gray-50">
+                  {row.getVisibleCells().map(cell => (
+                    <td 
+                      key={cell.id} 
+                      className="px-4 py-3 text-sm text-gray-600 font-medium border border-gray-200"
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={columns.length} className="px-4 py-6 text-center text-gray-500">
+                  {loading ? <LoadingAnimation /> : 'No product available'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination Controls */}
+      <div className="flex items-center justify-between mt-4 px-1">
+        <div className="flex-1 flex justify-center md:justify-between sm:hidden">
+          <button
+            onClick={() => table.previousPage()} 
+            disabled={!table.getCanPreviousPage()}
+            className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <button
+            onClick={() => table.nextPage()} 
+            disabled={!table.getCanNextPage()}
+            className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+        <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm text-gray-700">
+              Showing <span className="font-medium">{table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1}</span> to{' '}
+              <span className="font-medium">
+                {Math.min(
+                  (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
+                  data.length
+                )}
+              </span>{' '}
+              of <span className="font-medium">{data.length}</span> results
+            </p>
+          </div>
+          <div>
+            <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+              <button
+                onClick={() => table.setPageIndex(0)}
+                disabled={!table.getCanPreviousPage()}
+                className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              >
+                <span className="sr-only">First</span>
+                &laquo;
+              </button>
+              <button
+                onClick={() => table.previousPage()} 
+                disabled={!table.getCanPreviousPage()}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => table.nextPage()} 
+                disabled={!table.getCanNextPage()}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              >
+                Next
+              </button>
+              <button
+                onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                disabled={!table.getCanNextPage()}
+                className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              >
+                <span className="sr-only">Last</span>
+                &raquo;
+              </button>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      {/* Add product modal */}
+      <div 
+            style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }} 
+            className={`fixed inset-0 flex items-center justify-center z-1000 transition-opacity duration-300 scrollbar-thin overflow-y-auto
+                ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        >
+            <form 
+                onSubmit={AddProduct}
+                className={`w-[90%] md:w-[700px] bg-white pb-5 rounded-sm shadow-lg transform transition-transform duration-300
+                ${showModal ? 'scale-100' : 'scale-95'}`
+            }>
+                <p className="flex justify-between w-full text-[19px] border-b-1 border-dashed border-gray-400 font-medium text-primary mb-8 p-5">
+                  Add Product
+                  <span className="text-gray-800 hover:text-gray-600 font-normal">
+                    <button
+                      type='button'
+                      onClick={() => setShowModal(false)}
+                      className="cursor-pointer"
+                    >
+                      <X size={20} />
+                    </button>
+                  </span>
+                </p>
+                <div className='grid grid-cols-1 md:grid-cols-2 gap-7 p-5 mb-5'>
+                  <div className='flex flex-col w-full space-y-2 mx-auto'>
+                    <label htmlFor="product_name" className='text-[15px] font-medium text-blue-800'>Product Name <span className='text-red-700'>*</span></label>
+                    <input
+                      id='product_name'
+                      name='name'
+                      type='text'
+                      onChange={handleNewProductChange}
+                      value={newProduct.name}
+                      className='w-full text-[15px] border border-gray-400 px-3 py-2 rounded-sm focus:outline-gray-500'
+                    />
+                  </div>
+                  <div className='flex flex-col w-full space-y-2 mx-auto'>
+                    <label htmlFor="price" className='text-[15px] font-medium text-blue-800'>Price <span className='text-red-700'>*</span></label>
+                    <input
+                      id='price'
+                      name='price'
+                      type='text'
+                      step="any"
+                      onChange={handleNewProductChange}
+                      value={newProduct.price}
+                      min={1}
+                      className='w-full text-[15px] border border-gray-400 px-3 py-2 rounded-sm focus:outline-gray-500'
+                    />
+                  </div>
+                  <div className='flex flex-col w-full space-y-2 mx-auto'>
+                    <label htmlFor="category" className='text-[15px] font-medium text-blue-800'>Category <span className='text-red-700'>*</span></label>
+                    <select 
+                      onChange={handleNewProductChange}
+                      value={newProduct.category_id}
+                      id='category' 
+                      name='category_id'
+                      className='w-full text-[15px] border border-gray-400 px-3 py-2 rounded-sm focus:outline-gray-500'
+                    >
+                      <option value=''>-- Select Category --</option> 
+                      {categories.map((category) => (
+                        <option 
+                          key={category.id} 
+                          value={category.id}
+                        > 
+                          {category.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className='flex flex-col w-full space-y-2 mx-auto'>
+                    <label htmlFor="stock" className={`text-[15px] font-medium ${newProduct.category_id == 1 ? 'text-gray-200' : 'text-blue-800'}`}>Stock <span className={`${newProduct.category_id == 1 ? 'text-gray-200' : 'text-red-700'}`}>*</span></label>
+                    <input
+                      id='stock'
+                      type='text'
+                      onChange={handleNewProductChange}
+                      name='stock_quantity'
+                      value={newProduct.stock_quantity}
+                      min={1}
+                      className='w-full text-[15px] border border-gray-400 px-3 py-2 rounded-sm focus:outline-gray-500 disabled:border-gray-200'
+                      disabled={newProduct.category_id == 1}
+                    />
+                  </div>
+                </div>
+                <div className='flex w-full px-5'>
+                  <button 
+                    type='submit'
+                    disabled={!newProduct.name || !newProduct.price || !newProduct.category_id || (Number(newProduct.category_id) !== 1 && newProduct.stock_quantity === '')}
+                    className='text-[15px] text-white w-full bg-primary px-4 py-3 rounded-sm hover:bg-primary-100 cursor-pointer font-medium
+                                disabled:bg-gray-500 disabled:cursor-not-allowed
+                    '>
+                    ADD PRODUCT
+                  </button>
+                </div>
+            </form>
+        </div>
+    </div>
+  );
+};
+
+export default InventoryTable;

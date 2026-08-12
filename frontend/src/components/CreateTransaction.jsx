@@ -246,3 +246,251 @@ const CreateTransaction = () => {
                         
                     </div>
                 </div>
+
+                {loading ? (
+                    <div className="flex justify-center items-center h-full">
+                        <LoadingAnimation />
+                    </div>
+                ) : (
+                    <div className="w-full overflow-x-auto">                        
+                        <div className="flex md:grid md:grid-cols-3 gap-8 md:w-full w-[800px] scrollbar-thin overflow-x-auto sticky top-45">
+                            <Card2 
+                                products={filteredProducts} 
+                                add={handleAddProduct} 
+                                selectedProducts={selectedProduct}
+                            />
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <form 
+                onSubmit={handlePlaceOrder}
+                className="md:col-span-3 w-full h-fit bg-white rounded-md p-4"
+            >
+                <p className="font-medium text-center bg-primary text-gray-200 rounded-sm py-2 mb-1">Current Order</p>
+                <div className="w-full min-h-[20%] bg-gray-200 border-1 border-gray-100 rounded-sm p-3 overflow-auto">
+                    <div className="flex flex-col justify-center items-center gap-3 w-full h-full">
+                        {selectedProduct.length === 0 && 
+                            <div className="flex justify-center items-center h-full w-full">
+                                <p className="text-[17px] font-medium text-gray-500 my-5">Select a product to create new sale</p>
+                            </div>
+                        }
+
+                        {selectedProduct.map((product, index) => (
+                            <Card3
+                                key={index} 
+                                product={product} 
+                                onQuantityChange={handleQuantityChange}
+                                onRemove={handleRemoveProduct}
+                                add={() => handleAddProduct(product)}
+                                minus={() => handleMinusProduct(product)}
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                <div className="flex flex-col gap-10 justify-between p-5 mt-10">
+                    <div className="flex flex-col gap-2">
+                        <label 
+                            htmlFor="cust-name"
+                            className={`text-[14px] font-medium ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-primary'}`}
+                        >
+                            Customer Name <span className="text-red-500">*</span>
+                        </label>
+                        <div className="relative">
+                            <button 
+                                type="button"
+                                onClick={() => setCustName('Walk-in')}
+                                className="cursor-pointer"
+                            >
+                                <Store size={20} className={`absolute right-2 top-2 ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-white'}`} />
+                            </button>
+                            <input 
+                                type="text" 
+                                id="cust-name"
+                                required
+                                disabled={selectedProduct.length === 0}
+                                onChange={(e) => setCustName(e.target.value)}
+                                value={selectedProduct.length === 0 ? '' : custName}
+                                className={`min-h-[40px] text-[15px] w-full border-1 border-gray-400 rounded-sm px-5 border-r-37 ${selectedProduct.length == 0 ? 'border-r-gray-500' : 'border-r-primary'}`}
+                            />
+                        </div>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <label 
+                            htmlFor="discount"
+                            className={`text-[14px] font-medium ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-primary'}`}
+                        >
+                            Discount
+                        </label>
+                        <div className="flex gap-3">
+                            <button 
+                                type="button"
+                                disabled={selectedProduct.length === 0}
+                                className={`${discountType === 'percentage' ? 'bg-primary' : 'bg-gray-400'} text-white text-[13px] font-medium px-3 py-1 rounded-sm cursor-pointer disabled:bg-gray-400 disabled:cursor-not-allowed`}
+                                onClick={() => setDiscountType('percentage')}
+                            >
+                                Percent
+                            </button>
+                            <button
+                                type="button" 
+                                disabled={selectedProduct.length === 0}
+                                className={`${discountType === 'fixed' ? 'bg-primary' : 'bg-gray-400'} text-white text-[13px] font-medium px-3 py-1 rounded-sm cursor-pointer disabled:bg-gray-400 disabled:cursor-not-allowed`}
+                                onClick={() => setDiscountType('fixed')}
+                            >
+                                Fixed
+                            </button>
+                        </div>
+                        <input 
+                            type="text"
+                            min={0}
+                            max={discountType === 'percentage' ? 100 : subtotal}
+                            disabled={selectedProduct.length === 0}
+                            value={discount}
+                            onChange={handleDiscountChange}
+                            className="border border-gray-400 text-[15px] min-h-[40px] rounded-sm px-5 py-1"
+                        />
+                    </div>
+                </div>
+
+                <div className="flex flex-col gap-3 h-[60px] w-full mt-2 p-5 mb-25">
+                    <div className="flex justify-between w-full">
+                        <p className={`text-[18px] font-medium ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-primary'}`}>
+                            Subtotal
+                        </p>
+                        <p className={`text-[18px] font-medium ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-primary'}`}>
+                            ₱{subtotal.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </p>
+                    </div>
+                    <div className="flex justify-between w-full">
+                        <p className={`text-[18px] font-medium ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-primary'}`}>
+                            Discount Applied
+                        </p>
+                        <p className={`text-[18px] font-medium ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-primary'}`}>
+                            ₱{(subtotal - discountedAmount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </p>
+                    </div>
+                    <div className="flex justify-between w-full">
+                        <p className={`text-[25px] font-bold ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-primary'}`}>
+                            To Pay
+                        </p>
+                        <p className={`text-[25px] font-bold ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-primary'}`}>
+                            ₱{discountedAmount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex flex-col gap-3 w-[95%] bg-primary p-5 rounded-sm mx-auto">
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="amount_paid" className={`text-[20px] font-bold ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-white'}`}>Amount Paid</label>
+                        <input 
+                            id="amount-paid"
+                            min={0}
+                            step="0.01"
+                            disabled={selectedProduct.length === 0}
+                            onChange={handleAmountPaid}
+                            value={amountPaid}  
+                            autoComplete="off"
+                            className={`min-h-[45px] text-[20px] font-medium bg-white w-full border-1 border-gray-700 rounded-sm px-5 ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-black'}`}
+                        />
+                    </div>
+                    {numericAmountPaid > 0 && (
+                        <div className="flex flex-col justify-between gap-2 mt-5">
+                            <label htmlFor="change" className={`text-[20px] font-bold ${selectedProduct.length == 0 ? 'text-gray-500' : 'text-white'}`}>Change</label>
+                            <input 
+                                type="text" 
+                                id="change"
+                                disabled
+                                value={change.toLocaleString('en-PH', { 
+                                    style: 'currency', 
+                                    currency: 'PHP',
+                                    minimumFractionDigits: 2, 
+                                    maximumFractionDigits: 2 
+                                })}
+                                className={`min-h-[45px] text-[20px] font-medium bg-gray-200 px-5 rounded-sm ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}
+                            />
+                        </div>        
+                    )}
+                </div>
+
+                <div className="flex justify-end items-end h-[110px] bg-white w-full mt-6 px-15 pb-5">
+                    <button 
+                        type="submit"
+                        disabled={!custName.trim() || amountPaid === '' || numericAmountPaid < discountedAmount || selectedProduct.length === 0}
+                        className={`
+                            bg-primary w-full h-[50px] text-white text-[20px] font-medium rounded-md shadow-md disabled:cursor-not-allowed shadow-black transition-colors duration-200
+                            ${!custName.trim() || amountPaid === '' || numericAmountPaid < discountedAmount || selectedProduct.length === 0
+                            ? 'opacity-50 cursor-default' 
+                            : 'cursor-pointer hover:bg-primary-100'}`}
+                    >
+                        Proceed
+                    </button>
+                </div>
+            </form>
+
+            {/* Print styles - only applied when printing */}
+            <style>{`
+                @media print {
+                    body * {
+                        visibility: hidden;
+                    }
+                    .receipt-container, .receipt-container * {
+                        visibility: visible;
+                    }
+                    .receipt-container {
+                        position: absolute;
+                        left: 0;
+                        top: 0;
+                        width: 100%;
+                        margin: 0;
+                        padding: 20px;
+                        background: white !important;
+                        color: black !important;
+                    }
+                    .no-print {
+                        display: none !important;
+                    }
+                    .receipt-content {
+                        max-width: 600px;
+                        margin: 0 auto;
+                        font-family: 'Courier New', monospace;
+                        line-height: 1.2;
+                        color: black !important;
+                    }
+                    .receipt-header {
+                        text-align: center;
+                        margin-bottom: 20px;
+                    }
+                    .receipt-title {
+                        font-size: 18px;
+                        font-weight: bold;
+                        text-transform: uppercase;
+                        margin-bottom: 5px;
+                    }
+                    .receipt-business {
+                        font-size: 22px;
+                        font-weight: bold;
+                        text-transform: uppercase;
+                        margin-bottom: 15px;
+                    }
+                    .receipt-divider {
+                        border-bottom: 2px dashed #666;
+                        margin: 10px 0;
+                    }
+                    .receipt-date-time {
+                        display: flex;
+                        justify-content: space-between;
+                        padding: 0 60px;
+                        margin: 20px 0;
+                    }
+                    .receipt-items-header {
+                        display: grid;
+                        grid-template-columns: 1fr 2fr 1fr;
+                        padding: 0 20px;
+                        font-weight: bold;
+                        margin-bottom: 10px;
+                    }
+                    .receipt-items {
+                        padding: 0 20px;
+                        margin: 20px 0;

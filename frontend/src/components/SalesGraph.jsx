@@ -149,3 +149,153 @@ const SalesGraph = ({ range = 'last_month' }) => {
     stroke: {
       show: true,
       width: 2,
+      colors: ['transparent']
+    },
+    xaxis: {
+      categories: chartData.categories,
+      labels: {
+        style: {
+          colors: '#333',
+          fontSize: '12px'
+        }
+      },
+      axisBorder: {
+        show: true,
+        color: '#78909C'
+      },
+      axisTicks: {
+        show: true,
+        color: '#78909C'
+      }
+    },
+    yaxis: {
+      title: {
+        text: 'Amount (₱)',
+        style: {
+          color: '#333',
+          fontSize: '15px'
+        }
+      },
+      labels: {
+        style: {
+          colors: '#333',
+          fontSize: '12px'
+        },
+        formatter: function (value) {
+          return '₱' + value.toLocaleString();
+        }
+      },
+      axisBorder: {
+        show: true,
+        color: '#78909C'
+      }
+    },
+    tooltip: {
+      enabled: true,
+      shared: true,
+      intersect: false,
+      y: {
+        formatter: function (val) {
+          return '₱' + val.toLocaleString();
+        }
+      },
+      style: {
+        fontSize: '12px'
+      }
+    },
+    legend: {
+      position: 'top',
+      horizontalAlign: 'center',
+      fontSize: '14px',
+      fontFamily: 'Helvetica, Arial',
+      fontWeight: 100,
+      labels: {
+        colors: '#333',
+        useSeriesColors: false
+      },
+      markers: {
+        width: 12,
+        height: 12,
+        radius: 12
+      },
+      itemMargin: {
+        horizontal: 10,
+        vertical: 5
+      },
+      onItemClick: {
+        toggleDataSeries: true
+      },
+      onItemHover: {
+        highlightDataSeries: true
+      }
+    },
+    grid: {
+      row: {
+        colors: ['#cccccc', 'transparent'],
+        opacity: 0.5
+      },
+      borderColor: '#f1f1f1'
+    },
+    responsive: [{
+      breakpoint: 1000,
+      options: {
+        chart: {
+          width: '100%'
+        },
+        legend: {
+          position: 'bottom'
+        }
+      }
+    }]
+  };
+
+  if (loading) {
+    return (
+      <div className="w-full h-full chart-container border border-gray-400 rounded-lg">
+        <div className='flex border-b-1 border-gray-300 p-5'>
+          <p className='text-blue-950 font-medium rounded-sm'>Sales vs Expenses</p>
+        </div>
+        <div className="w-full h-full flex justify-center items-center p-10">
+          <LoadingAnimation />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="w-full h-full chart-container border border-gray-400 rounded-lg">
+        <div className='flex border-b-1 border-gray-300 p-5'>
+          <p className='text-blue-950 font-medium rounded-sm'>Sales vs Expenses</p>
+        </div>
+        <div className="w-full h-full flex justify-center items-center p-10 text-red-500">
+          Error: {error}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full min-w-0 h-full chart-container border border-gray-400 rounded-lg overflow-hidden">
+      <div className='flex border-b-1 border-gray-300 p-5'>
+        <p className='text-blue-950 font-medium rounded-sm'>Sales vs Expenses</p>
+      </div>
+      <div className="w-full min-w-0 overflow-hidden chart-wrapper p-3">
+        <div ref={chartContainerRef} className="w-full min-w-0 overflow-hidden">
+          <Chart 
+            options={options} 
+            series={options.series} 
+            type="bar"
+            height={400}
+            width={chartWidth || '100%'}
+          />
+        </div>
+      </div>
+      <div className="text-right text-xs text-gray-500 p-2">
+        Last updated: {chartData.lastUpdated}
+      </div>
+    </div>
+  );
+};
+
+export default SalesGraph;

@@ -77,3 +77,83 @@ const AdminSidemenu = () => {
 
                         <Link to="/inventory"
                             className={`flex justify-center items-center gap-3 h-11 w-3/4 ${handleFocus("/inventory")} rounded-full
+                                            rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-5`}
+                        >
+                            <Package />
+                        </Link>
+
+                        <Link to="/new-sales"
+                            className={`flex justify-center items-center gap-3 h-11 w-3/4 ${handleFocus("/new-sales")} rounded-full
+                                            rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-5`}
+                        >
+                            <Wallet />
+                        </Link>
+
+                        <Link to="/sales"
+                            className={`flex justify-center items-center gap-3 h-11 w-3/4 ${handleFocus("/sales")} rounded-full
+                                            rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-5`}
+                        >
+                            <Coins />
+                        </Link>
+        
+                        <Link to="/expenses"
+                            className={`flex justify-center items-center gap-3 h-11 w-3/4 ${handleFocus("/expenses")} rounded-full
+                                            rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-5`}
+                        >
+                            <Calculator />
+                        </Link>
+        
+                        <Link to="/netProfit" 
+                            className={`flex justify-center items-center gap-3 h-11 w-3/4 ${handleFocus("/netProfit")} rounded-full
+                                            rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-5`}
+                        >
+                            <ChartNoAxesCombined />
+                        </Link>
+        
+                        <Link to="/users"
+                            className={`flex justify-center items-center gap-3 h-11 w-3/4 ${handleFocus("/users")} rounded-full
+                                            rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-5`}
+                        >
+                            <Users />   
+                        </Link>
+
+                        <Link to="/settings"
+                            className={`flex justify-center items-center gap-3 h-11 w-3/4 ${handleFocus("/settings")} rounded-full
+                                            rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-5`}
+                        >
+                            <Settings />
+                        </Link>
+        
+                    </div>
+            )}
+        </div>
+    );
+}
+
+const SideMenuBtn = () => {
+
+    const location = useLocation();
+
+    const handleFocus = (currPage) => {
+        if(location.pathname === currPage) {
+            return "bg-primary-500";
+        } else {
+            return "bg-primary"
+        }
+    };
+
+    return (
+        <div className="flex flex-col h-full w-full text-white font-medium">
+            <Link to="/admin-dashboard" 
+                  className={`flex items-center ${handleFocus("/admin-dashboard")} gap-3 min-h-10 xl:h-10 2xl:h-11 lg:text-[14px] w-full rounded-tr-full
+                             rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-3`}
+            >
+                <div className="h-full w-2 bg-primary-500"></div>
+                <div className="flex justify-between items-center w-full">
+                    <p className='text-[12px]'>DASHBOARD</p>
+                    <CircleGauge className='mr-3' size={20} />
+                </div>
+            </Link>
+
+            <Link to="/inventory" 
+                className={`flex items-center gap-3 min-h-10 xl:h-10 2xl:h-11 lg:text-[14px] w-full ${handleFocus("/inventory")} rounded-tr-full

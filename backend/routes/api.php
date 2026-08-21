@@ -28,3 +28,32 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/product', [ProductController::class, 'store']);
     Route::get('/products', [ProductController::class, 'index']);
     
+    Route::put('/product/{id}', [ProductController::class, 'updateDetails']);
+    Route::patch('/product/delete/{product}', [ProductController::class, 'disable']);
+    Route::put('/product/{product}/update-stock', [ProductController::class, 'updateStock']);
+
+    Route::post('/sales', [SaleController::class, 'store']);
+    Route::get('/sales', [SaleController::class, 'index']);
+    
+    // Admin routes
+    Route::middleware('ability:admin')->group(function () {
+        Route::get('/users', [UserManagementController::class, 'index']);
+
+        Route::post('/expense', [ExpenseController::class, 'store']);
+        Route::get('/expenses', [ExpenseController::class, 'index']);
+
+        Route::get('/profit', [ProfitController::class, 'getMonthlyReport']);
+
+        Route::get('/dashboard-summary', [DashboardController::class, 'getSummary']);
+        Route::get('/dashboard-graph', [DashboardController::class, 'getGraphData']);
+
+        Route::post('/user/add', [UserManagementController::class, 'store']);
+        Route::put('/user/update/{id}', [UserManagementController::class, 'update']);
+        Route::put('/user/{user}/disable', [UserManagementController::class, 'disable']);
+
+        Route::put('/low_stock/update', [StockSettingController::class, 'updateThreshold']);
+        Route::get('/alert/low_stock_products', [StockSettingController::class, 'lowStockProducts']);
+
+        Route::post('/settings', [SystemSettingController::class, 'update']);
+    });
+});

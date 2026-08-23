@@ -59,3 +59,64 @@ export const SettingsProvider = ({ children }) => {
   const refreshSettings = useCallback(async () => {
     try {
       const response = await api.get('/settings');
+      applySettingsPayload(response.data, false);
+    } catch (error) {
+      // Gracefully fall back to defaults if settings cannot be fetched
+      console.error('Failed to fetch system settings:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [applySettingsPayload]);
+
+  useEffect(() => {
+    refreshSettings();
+  }, [refreshSettings]);
+
+  const updateSettings = useCallback(
+    (newSettings) => {
+      applySettingsPayload(newSettings, true);
+    },
+    [applySettingsPayload]
+  );
+
+  const logoUrl = rawLogoUrl || DEFAULT_LOGO_URL;
+  const hasCustomLogo = Boolean(rawLogoUrl);
+
+  // Sync browser tab title with systemName and current route
+  useEffect(() => {
+    const pageTitle = ROUTE_TITLES[location.pathname];
+    document.title = pageTitle
+      ? `${systemName} | ${pageTitle}`
+      : `${systemName} | Water Refilling POS`;
+  }, [systemName, location.pathname]);
+
+  // Sync browser favicon with active logoUrl
+  useEffect(() => {
+    let iconLink = document.querySelector("link[rel~='icon']");
+    if (!iconLink) {
+      iconLink = document.createElement('link');
+      iconLink.rel = 'icon';
+      document.head.appendChild(iconLink);
+    }
+    iconLink.removeAttribute('type');
+    iconLink.href = logoUrl;
+  }, [logoUrl]);
+
+  return (
+    <SettingsContext.Provider
+      value={{
+        systemName,
+        logoUrl,
+        rawLogoUrl,
+        hasCustomLogo,
+        loading,
+        updateSettings,
+        refreshSettings,
+      }}
+    >
+      {children}
+    </SettingsContext.Provider>
+  );
+};
+
+export const useSettings = () => useContext(SettingsContext);

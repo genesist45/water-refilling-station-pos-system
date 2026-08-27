@@ -494,3 +494,250 @@ const CreateTransaction = () => {
                     .receipt-items {
                         padding: 0 20px;
                         margin: 20px 0;
+                    }
+                    .receipt-item {
+                        display: grid;
+                        grid-template-columns: 1fr 2fr 1fr;
+                        margin-bottom: 5px;
+                    }
+                    .receipt-totals {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        padding: 0 20px;
+                        gap: 10px;
+                        margin: 20px 0;
+                    }
+                    .receipt-total-label {
+                        font-weight: bold;
+                        font-size: 15px;
+                    }
+                    .receipt-total-value {
+                        text-align: right;
+                        font-weight: bold;
+                        font-size: 15px;
+                    }
+                    .receipt-grand-total .receipt-total-label,
+                    .receipt-grand-total .receipt-total-value {
+                        font-size: 20px;
+                        margin-bottom: 20px;
+                    }
+                    .receipt-footer {
+                        text-align: center;
+                        font-size: 20px;
+                        font-weight: bold;
+                        margin-top: 30px;
+                    }
+                    @page {
+                        margin: 0.5in;
+                        size: auto;
+                    }
+                }
+            `}</style>
+
+            {placeOrder && custName && (
+                <div
+                    className="fixed h-screen inset-0 flex flex-col items-center justify-center z-999 overflow-y-auto pb-10 scrollbar-thin pt-30"
+                    style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+                >
+                    <div className="receipt-container w-[95%] md:w-[600px] bg-white py-5 pb-5 rounded-tl-sm rounded-tr-sm px-10">
+                        <div className="receipt-content font-mono">
+                            <div className="receipt-header text-center mb-5">
+                                <img
+                                    src={logoUrl}
+                                    alt={systemName}
+                                    className="h-12 max-w-[140px] object-contain mx-auto mb-2"
+                                />
+                                <div className="receipt-title text-sm font-bold uppercase tracking-wider mb-1">receipt of sale</div>
+                                <div className="receipt-business text-xl font-bold uppercase mb-3">{systemName}</div>
+                                <div className="receipt-divider border-b-2 border-dashed border-gray-600 my-2"></div>
+                            </div>
+                            
+                            <div className="receipt-date-time flex justify-between px-10 my-4">
+                                <span>{formattedDate}</span>
+                                <span>{time}</span>
+                            </div>
+                            
+                            <div className="receipt-items-header grid grid-cols-3 px-5 font-bold mb-2">
+                                <span>QTY</span>
+                                <span>Name</span>
+                                <span className="ml-7">AMT</span>
+                            </div>
+                            <div className="receipt-divider border-b-2 border-dashed border-gray-600 my-2"></div>
+                            
+                            <div className="receipt-items px-5 my-4">
+                                {selectedProduct.map((p) => (
+                                    <div key={p.id} className="receipt-item grid grid-cols-3 mb-2">
+                                        <span>{p.quantity}</span>
+                                        <span>{p.name}</span>
+                                        <span className="ml-7">₱{(parseFloat(p.price) * parseFloat(p.quantity)).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="receipt-divider border-b-2 border-dashed border-gray-600 my-2"></div>
+                            
+                            <div className="receipt-totals grid grid-cols-2 gap-2 px-5 my-4">
+                                <span className="receipt-total-label font-bold">Customer:</span>
+                                <span className="receipt-total-value text-right">{custName}</span>
+
+                                <span className="receipt-total-label font-bold">Cashier:</span>
+                                <span className="receipt-total-value text-right">{`${user.fname} ${user.lname}`}</span>
+                                
+                                <span className="receipt-total-label font-bold">Subtotal:</span>
+                                <span className="receipt-total-value text-right">₱{subtotal.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                
+                                <span className="receipt-total-label font-bold">Discount:</span>
+                                <span className="receipt-total-value text-right">₱{(subtotal - discountedAmount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                
+                                <div className="receipt-grand-total col-span-2 grid grid-cols-2 mb-4">
+                                    <span className="receipt-total-label font-bold">Total:</span>
+                                    <span className="receipt-total-value text-right">₱{discountedAmount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                </div>
+                                
+                                <span className="receipt-total-label font-bold">CASH:</span>
+                                <span className="receipt-total-value text-right">₱{Number(amountPaid).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                
+                                <span className="receipt-total-label font-bold">CHANGE:</span>
+                                <span className="receipt-total-value text-right">₱{Number(change).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                            </div>
+                            
+                            <div className="receipt-footer text-center text-xl font-bold mt-6">THANK YOU!</div>
+                        </div>
+                    </div>
+                    <div className="no-print w-[90%] md:w-[600px] flex justify-end gap-2 bg-white px-5 pb-5 rounded-bl-sm rounded-br-sm">
+                        <button
+                            onClick={resetSale}
+                            className="flex items-center text-[14px] text-white gap-2 bg-primary-500 px-3 py-1 rounded-sm hover:bg-primary-100 cursor-pointer"
+                        >   
+                            Continue
+                        </button>
+                        <button
+                            onClick={handlePrint}
+                            className="flex items-center text-[14px] text-white gap-2 bg-primary px-3 py-1 rounded-sm hover:bg-primary-100 cursor-pointer"
+                        >   
+                            <Printer size={14} /> Print
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+const Card2 = ({ products, add, selectedProducts }) => {
+    return (
+        <>
+            {products.map(product => {
+                const selected = selectedProducts.find(p => p.id === product.id);
+                const tracksStock = Boolean(product.track_stock);
+                const availableStock = !tracksStock ? Infinity : (product.stock_quantity - (selected ? selected.quantity : 0));
+                
+                return (
+                    <div 
+                        key={product.id}
+                        className={`flex flex-col gap-2 h-fit w-[400px] md:w-full bg-white rounded-lg shadow-sm shadow-gray-400 
+                                   border-2 border-primary-100 border-t-5 ${
+                                    tracksStock && availableStock <= 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                                   }`}
+                    >
+                        <p className="flex font-bold xl:text-[15px] 2xl:text-[20px] py-3 px-4 rounded-sm border-b-1 border-dashed border-gray-500">
+                            {product.name}
+                        </p>
+                        <p className="xl:text-[15px] 2xl:text-[15px] text-white bg-primary px-4 py-1">
+                            {product.category.name}
+                        </p>
+                        <div className='w-full h-full p-4'>
+                            <p className='xl:text-[15px] 2xl:text-[18px]'>
+                                Stock: <span className={`${
+                                    tracksStock && availableStock <= 0 ? 'text-red-500' : ''
+                                }`}>
+                                <strong>
+                                    {!tracksStock ? '∞' : availableStock} 
+                                </strong>
+                                <span className="text-gray-700"> {product.unit}</span></span>
+                            </p>
+                            <div className='flex justify-between items-center w-full mt-3'>
+                                <p className="font-medium xl:text-[17px] 2xl:text-[19px]">
+                                    ₱{parseFloat(product.price).toFixed(2)}
+                                </p>
+                                <button 
+                                    className={`px-1 py-1 rounded-full ${
+                                        tracksStock && availableStock <= 0 
+                                            ? 'bg-gray-400 cursor-not-allowed' 
+                                            : 'bg-primary text-gray-200 hover:bg-primary-100 cursor-pointer'
+                                    }`}
+                                    onClick={() => (!tracksStock || availableStock > 0) && add(product)}
+                                    disabled={tracksStock && availableStock <= 0}
+                                >
+                                    <Plus className='xl:w-[25px] xl:h-[25px] 2xl:w-[30px] 2xl:h-[30px]' />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })}
+        </>
+    );
+}
+
+const Card3 = ({ product, onQuantityChange, onRemove, add, minus }) => {
+    const [quantity, setQuantity] = useState(product.quantity || 1);
+    const tracksStock = Boolean(product.track_stock);
+
+    const handleQuantityChange = (e) => {
+        const newQty = Math.max(1, parseInt(e.target.value) || 1);
+        const finalQty = !tracksStock ? newQty : Math.min(newQty, product.stock_quantity);
+        setQuantity(finalQty);
+        onQuantityChange(product.id, finalQty);
+    };
+
+    useEffect(() => {
+        setQuantity(product.quantity || 1);
+    }, [product.quantity]);
+
+    return (
+        <div className="flex flex-col md:flex-row items-center min-h-[30px] justify-between gap-5 md:gap-15 w-full border-l-5 border-1 border-gray-400 
+                        border-l-primary bg-white rounded-sm py-3 px-5">
+            <div className="flex w-full md:block justify-between items-center ">
+                <p className="font-medium text-[20px] md:text-[15px]">{product.name}</p>
+                <p className="text-[18px] md:text-[14px]">₱{parseFloat(product.price).toFixed(2)}</p>
+            </div>
+            <div className="flex w-full justify-between items-center gap-3">  
+                <div className="flex items-center gap-3">
+                    <button 
+                        type="button" 
+                        onClick={() => add(product)}
+                        disabled={tracksStock && quantity >= product.stock_quantity}
+                        className={tracksStock && quantity >= product.stock_quantity ? 'opacity-50 cursor-not-allowed' : ''}
+                    >
+                        <Plus size={28} className="p-1 bg-primary hover:bg-primary-100 text-white rounded-full cursor-pointer" />
+                    </button> 
+                    <input 
+                        id="quantity"
+                        className="h-[40px] w-[80px] px-2 border-1 border-gray-500 rounded-sm text-center" 
+                        min="1"
+                        max={!tracksStock ? '' : product.stock_quantity}
+                        value={quantity}
+                        onChange={handleQuantityChange}
+                    />
+                    <button 
+                        type="button" 
+                        onClick={() => minus(product)}
+                        disabled={quantity <= 1}
+                        className={quantity <= 1 ? 'opacity-50 cursor-not-allowed' : ''}
+                    >
+                        <Minus size={28} className="p-1 bg-primary hover:bg-primary-100 text-white rounded-full cursor-pointer" />
+                    </button>
+                </div>
+                <button 
+                    type="button"
+                    onClick={() => onRemove(product.id)}
+                    className="cursor-pointer ml-5 p-1 rounded-full bg-gray-300"
+                >
+                    <X size={15} className="text-gray-700" />
+                </button>
+            </div>
+        </div>
+    );
+}
+
+export default CreateTransaction;

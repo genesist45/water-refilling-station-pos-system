@@ -103,3 +103,107 @@ const LoginPage = () => {
                             Password*
                         </label>
                         <div className="relative">
+                            <input
+                                id="password"
+                                name="password"
+                                value={formData.password}
+                                onChange={handleInputChange}
+                                type={showPassword ? "text" : "password"}
+                                className="w-full px-4 py-2 border border-primary rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition pr-10"
+                                disabled={isSubmitting}
+                                required
+                                autoComplete="current-password"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                aria-label={showPassword ? "Hide password" : "Show password"}
+                            >
+                                {showPassword ? (
+                                    <EyeOff className="h-5 w-5 text-gray-500" />
+                                ) : (
+                                    <Eye className="h-5 w-5 text-gray-500" />
+                                )}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center">
+                            <input
+                                id="remember-me"
+                                type="checkbox"
+                                checked={rememberMe}
+                                onChange={() => setRememberMe(!rememberMe)}
+                                className="h-4 w-4 text-primary rounded focus:ring-primary"
+                                disabled={isSubmitting}
+                            />
+                            <label htmlFor="remember-me" className="ml-2 text-sm">
+                                Remember me
+                            </label>
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className={`w-full py-3 px-4 rounded-lg font-bold text-white transition-colors hover:bg-blue-800 cursor-pointer ${
+                            isSubmitting 
+                                ? "bg-gray-400 cursor-not-allowed" 
+                                : "bg-primary hover:bg-primary-100"
+                        } flex items-center justify-center`}
+                    >
+                        {isSubmitting ? (
+                            <>
+                                <Loader2 className="animate-spin mr-2 h-4 w-4" />
+                                Logging in...
+                            </>
+                        ) : (
+                            "LOGIN"
+                        )}
+                    </button>
+                </div>
+            </form>
+
+            {(error || validationErrors.length > 0) && (
+                <ToastMessage 
+                    error={error ? [error] : validationErrors} 
+                    onDismiss={() => {
+                        setError('');
+                        setValidationErrors([]);
+                    }}
+                />
+            )}
+        </div>
+    );
+};
+
+const ToastMessage = ({ error, onDismiss }) => {
+    return (
+        <div className="mt-4 animate-fade-in-up">
+            <div className="flex items-start max-w-md p-4 bg-red-50 rounded-lg shadow-lg border border-red-200">
+                <OctagonAlert className="flex-shrink-0 h-5 w-5 text-red-600 mt-0.5" />
+                <div className="ml-3">
+                    <div className="text-sm font-medium text-red-800">
+                        {error.map((e, i) => (
+                            <p key={i}>{e}</p>
+                        ))}
+                    </div>
+                </div>
+                <button
+                    onClick={onDismiss}
+                    className="ml-auto -mx-1.5 -my-1.5 bg-red-50 text-red-500 rounded-lg focus:ring-2 focus:ring-red-400 p-1.5 hover:bg-red-100 inline-flex h-8 w-8"
+                    aria-label="Close"
+                >
+                    <span className="sr-only">Close</span>
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export default LoginPage;

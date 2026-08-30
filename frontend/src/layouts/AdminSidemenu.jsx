@@ -157,3 +157,82 @@ const SideMenuBtn = () => {
 
             <Link to="/inventory" 
                 className={`flex items-center gap-3 min-h-10 xl:h-10 2xl:h-11 lg:text-[14px] w-full ${handleFocus("/inventory")} rounded-tr-full
+                               rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-3`}
+            >
+                <div className="h-full w-2 bg-primary-500"></div>
+                <div className="flex justify-between items-center w-full">
+                    <p className='text-[12px]'>PRODUCTS</p>
+                    <Package className='mr-3' size={20} />
+                </div>
+            </Link>
+
+            <Link to="/new-sales"
+                  className={`flex items-center gap-3 min-h-10 xl:h-10 2xl:h-11 lg:text-[14px] w-full ${handleFocus("/new-sales")} rounded-tr-full
+                                rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-3`}
+            >
+                <div className="h-full w-2 bg-primary-500"></div>
+                <div className="flex justify-between items-center w-full">
+                    <p className='text-[12px]'>TRANSACTION</p>
+                    <Wallet className='mr-3' size={20} />
+                </div>
+            </Link>
+
+            <Link to="/sales"
+                  className={`flex items-center gap-3 min-h-10 xl:h-10 2xl:h-11 lg:text-[14px] w-full ${handleFocus("/sales")} rounded-tr-full
+                                rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-3`}
+            >
+                <div className="h-full w-2 bg-primary-500"></div>
+                <div className="flex justify-between items-center w-full">
+                    <p className='text-[12px]'>SALES</p>
+                    <Coins className='mr-3' size={20} />
+                </div>
+            </Link>
+
+            <Link to="/expenses" 
+                className={`flex items-center gap-3 min-h-10 xl:h-10 2xl:h-11 lg:text-[14px] w-full ${handleFocus("/expenses")} rounded-tr-full
+                            rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-3`}
+            >
+                <div className="h-full w-2 bg-primary-500"></div>
+                <div className="flex justify-between items-center w-full">
+                    <p className='text-[12px]'>EXPENSES</p>
+                    <Calculator className='mr-3' size={20} />
+                </div>
+            </Link>
+
+            <Link to="/netProfit"
+                className={`flex items-center gap-3 min-h-10 xl:h-10 2xl:h-11 lg:text-[14px] w-full ${handleFocus("/netProfit")} rounded-tr-full
+                                rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-3`}
+            >
+                <div className="h-full w-2 bg-primary-500"></div>
+                <div className="flex justify-between items-center w-full">
+                    <p className='text-[12px]'>REPORTS</p>
+                    <ChartNoAxesCombined className='mr-3' size={20} />
+                </div>
+            </Link>
+
+            <Link to="/users" 
+                className={`flex items-center gap-3 min-h-10 xl:h-10 2xl:h-11 lg:text-[14px] w-full ${handleFocus("/users")} rounded-tr-full
+                                rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-3`}
+            >
+                <div className="h-full w-2 bg-primary-500"></div>
+                <div className="flex justify-between items-center w-full">
+                    <p className='text-[12px]'>USERS</p>
+                    <Users className='mr-3' size={20} />
+                </div>
+            </Link>
+
+            <Link to="/settings" 
+                className={`flex items-center gap-3 min-h-10 xl:h-10 2xl:h-11 lg:text-[14px] w-full ${handleFocus("/settings")} rounded-tr-full
+                                rounded-br-full cursor-pointer hover:bg-primary-100 hover:scale-103 transition-all mb-3`}
+            >
+                <div className="h-full w-2 bg-primary-500"></div>
+                <div className="flex justify-between items-center w-full">
+                    <p className='text-[12px]'>SETTINGS</p>
+                    <Settings className='mr-3' size={20} />
+                </div>
+            </Link>
+        </div>
+    );
+}
+
+export default AdminSidemenu;

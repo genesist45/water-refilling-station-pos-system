@@ -27,3 +27,31 @@ const ProtectedRoute = ({ element, role }) => {
 };
 
 const App = () => {
+  return (
+    <Router>
+      <SettingsProvider>
+        <AuthProvider>
+          <Routes>
+            {/* Public Route */}
+            <Route path="/" element={<LoginPage />} />
+
+            { /* Accessible for Admins and Staffs */ }
+            <Route path="/sales" element={<ProtectedRoute element={<SalesPage />} role={["admin", "staff"]}  />} />
+            <Route path="/new-sales" element={<ProtectedRoute element={<NewSalesPage />} role={["admin", "staff"]} />} />
+            <Route path="/inventory" element={<ProtectedRoute element={<InventoryPage />} role={["admin"]} />} />
+
+            {/* Protected Admin Routes */}
+            <Route path="/admin-dashboard" element={<ProtectedRoute element={<AdminDashboard />} role="admin" />} />
+            <Route path="/reports" element={<ProtectedRoute element={<ReportsPage />} role="admin" />} />
+            <Route path="/expenses" element={<ProtectedRoute element={<ExpensesPage />} role="admin" />} />
+            <Route path="/users" element={<ProtectedRoute element={<UsersPage />} role="admin" />} />
+            <Route path="/netProfit" element={<ProtectedRoute element={<NetProfit />} role="admin" />} />
+            <Route path="/settings" element={<ProtectedRoute element={<SettingsPage />} role="admin" />} />
+          </Routes>
+        </AuthProvider>
+      </SettingsProvider>
+    </Router>
+  );
+};
+
+export default App;

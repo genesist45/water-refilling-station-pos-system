@@ -77,3 +77,82 @@ cp .env.example .env
 Update `backend/.env` with your local MySQL credentials:
 
 ```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=wrs_db
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Generate the application key, link public storage (for custom logos), migrate, seed, and start the API server:
+
+```bash
+php artisan key:generate
+php artisan storage:link
+php artisan migrate --seed
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+The backend API will be running at `http://127.0.0.1:8000/api`.
+
+### 3. Frontend Setup (`/frontend`)
+
+```bash
+cd frontend
+
+# Install Node dependencies cleanly from package-lock.json
+npm ci
+
+# Create your local environment file
+cp .env.example .env
+```
+
+Confirm `frontend/.env` points to your local Laravel API:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000/api
+```
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
+
+---
+
+## Seeded Demo Credentials
+
+Running `php artisan migrate --seed` populates default users, categories (`Refill`, `Item`), products, stock settings (`low_stock_threshold = 10`), system branding (`Aqua Springs`), customers, and 6 months of sample sales and expenses.
+
+| Role | Username | Password | Access |
+|---|---|---|---|
+| **Admin** | `admin` | `password` | Full access (Dashboard, Inventory, POS, Sales, Expenses, Profit Reports, Users, System Settings) |
+| **Staff** | `staff` | `password` | POS operations only (New Transaction & Sales History) |
+
+---
+
+## Running Automated Tests
+
+All backend Feature tests use `DatabaseTransactions` against your configured MySQL database so every test runs on real MySQL/MariaDB and rolls back automatically without wiping seeded data.
+
+```bash
+cd backend
+php artisan test
+```
+
+To verify the frontend production bundle:
+
+```bash
+cd frontend
+npm run build
+```
+
+---
+
+## Git Workflow
+
+See [GIT.md](GIT.md) for commit message conventions (`<type>(<scope>): <description>`), branching rules, and pre-push guidelines.
